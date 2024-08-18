@@ -13,7 +13,7 @@ wapiti -u http://example.com
 ```
 
 **Explanation:**
-- `-u http://example.com`: This tells Wapiti to begin scanning the website at `http://example.com`. The scanner will look for potential vulnerabilities across the website, including within the same directory or subdirectories (depending on the scope).
+- `-u http://example.com`: This tells Wapiti to begin scanning the website at `http://example.com`. The scanner will look for potential vulnerabilities across the website, including within the same directory or subdirectories (depending on the scope, the default one is `folder`).
 
 #### **2. Understanding the Scope of the Scan**
 
