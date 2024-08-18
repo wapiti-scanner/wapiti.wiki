@@ -45,7 +45,7 @@ Now let's see what Wapiti will scan based on the chosen scope.
   
 - **folder**: Wapiti will scan all URLs within the same directory as the base URL. For instance, with `wapiti -u http://example.com/archive/ --scope folder`, Wapiti will scan all pages within `http://example.com/archive/` (files `search.php` and `index.html`).
 
-- **subdomain**: Wapiti will scan all URLs under the same subdomain as the base URL. For example, if your base URL is `http://blog.example.com`, Wapiti will scan all URLs under `blog.example.com`.
+- **subdomain**: Wapiti will scan all URLs under the same subdomain as the base URL. For example, if your base URL is `http://blog.example.com/?id=1`, Wapiti will scan all URLs under `blog.example.com`.
 
 - **domain**: Wapiti will scan all URLs under the entire root domain of the base URL. For instance, `wapiti -u http://blog.example.com --scope domain` will scan everything under `example.com`, including any subdomains (`dev.example.com` and `blog.example.com`).
 
