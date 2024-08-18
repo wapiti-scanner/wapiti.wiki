@@ -1,6 +1,8 @@
 ### **Basic Usage of Wapiti**
 
-Wapiti is a powerful web application vulnerability scanner, designed to identify security weaknesses in web applications by performing black-box testing. This guide will walk you through the basic usage of Wapiti, focusing on the core options: `-u`, `-v`, and `--scope`. 
+Wapiti is a powerful web application vulnerability scanner, designed to identify security weaknesses in web applications by performing black-box testing.
+
+This guide will walk you through the basic usage of Wapiti, focusing on the core options: `-u`, `-v`, and `--scope`. 
 
 #### **1. Starting a Basic Scan**
 
