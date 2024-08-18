@@ -60,9 +60,9 @@ wapiti -u http://example.com -v 1
 ```
 
 **Verbosity Levels:**
-- **0 (quiet)**: Wapiti runs silently, only showing critical errors.
+- **0 (quiet)**: Wapiti runs silently, only showing discovered vulnerabilities.
 - **1 (normal)**: This is the default setting, showing essential progress and findings.
-- **2 (verbose)**: Wapiti provides detailed information about each step it takes, including HTTP requests and responses.
+- **2 (verbose)**: Wapiti provides detailed information about each step it takes, including tested HTTP requests.
 
 **Example:**
 
