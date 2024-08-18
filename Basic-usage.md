@@ -25,7 +25,7 @@ wapiti -u http://example.com --scope folder
 
 **Scope Options:**
 
-Let's say a target has two websites linked together. Existing URLs are the following:
+Let's say a target has three websites on different subdomains linked together. Existing URLs are the following:
 
 - http://example.com/
 - http://example.com/index.html
