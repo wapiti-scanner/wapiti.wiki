@@ -51,8 +51,6 @@ Now let's see what Wapiti will scan based on the chosen scope.
 
 - **punk**: This scope is the most aggressive and tells Wapiti to also scan URLs outside of the provided domain, potentially leading to unintended areas. Use with caution.
 
-**Example:**
-
 #### **3. Controlling Output Verbosity**
 
 The `-v` option controls the verbosity of the output, allowing you to manage how much information Wapiti provides during the scan.
