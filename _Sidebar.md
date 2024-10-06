@@ -3,3 +3,4 @@
 * [Controling the output](https://github.com/wapiti-scanner/wapiti/wiki/Controling-the-output)
 * [Choosing attack modules](https://github.com/wapiti-scanner/wapiti/wiki/Choosing-attack-modules)
 * [HTTP and network options](https://github.com/wapiti-scanner/wapiti/wiki/HTTP-and-Network-Options)
+* [Configuring reports](https://github.com/wapiti-scanner/wapiti/wiki/Configuring-reports)
