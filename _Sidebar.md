@@ -6,3 +6,4 @@
 * [Configuring reports](https://github.com/wapiti-scanner/wapiti/wiki/Configuring-reports)
 * [Session management](https://github.com/wapiti-scanner/wapiti/wiki/Session-management)
 * [Proxy usage](https://github.com/wapiti-scanner/wapiti/wiki/Proxy-Usage)
+* [Cookie management](https://github.com/wapiti-scanner/wapiti/wiki/Cookie-management)
