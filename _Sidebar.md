@@ -9,3 +9,4 @@
 * [Cookie management](https://github.com/wapiti-scanner/wapiti/wiki/Cookie-management)
 * [HTTP and Web Form authentication](https://github.com/wapiti-scanner/wapiti/wiki/HTTP-and-Web-Form-authentication)
 * [Advanced Crawling](https://github.com/wapiti-scanner/wapiti/wiki/Advanced-Crawling)
+* [Attacking APIs](https://github.com/wapiti-scanner/wapiti/wiki/Attacking-APIs)
