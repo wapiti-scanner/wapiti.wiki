@@ -11,3 +11,4 @@
 * [Advanced Crawling](https://github.com/wapiti-scanner/wapiti/wiki/Advanced-Crawling)
 * [Crawler Limitations and Request Throttling](https://github.com/wapiti-scanner/wapiti/wiki/Crawler-Limitations-and-Request-Throttling)
 * [Attacking APIs](https://github.com/wapiti-scanner/wapiti/wiki/Attacking-APIs)
+* [Custom HTTP and DNS Endpoints for Attacks](https://github.com/wapiti-scanner/wapiti/wiki/Custom-HTTP-and-DNS-Endpoints-for-Attacks)
