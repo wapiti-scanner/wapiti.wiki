@@ -13,3 +13,4 @@
 * [Attacking APIs](https://github.com/wapiti-scanner/wapiti/wiki/Attacking-APIs)
 * [Custom HTTP and DNS Endpoints for Attacks](https://github.com/wapiti-scanner/wapiti/wiki/Custom-HTTP-and-DNS-Endpoints-for-Attacks)
 * [Miscellaneous Options](https://github.com/wapiti-scanner/wapiti/wiki/Miscellaneous-Options)
+* [Module‐Specific Options](https://github.com/wapiti-scanner/wapiti/wiki/Module%E2%80%90Specific-Options)
