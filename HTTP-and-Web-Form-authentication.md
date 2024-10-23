@@ -55,7 +55,7 @@ Wapiti provides several options to authenticate using HTTP or web forms, allowin
   Send data specified with `--form-data` using the given content-type (default is `"application/x-www-form-urlencoded"`).
 
 - **`--form-script` <FILENAME>**  
-  Use a custom Python authentication plugin (see some example [here](https://github.com/wapiti-scanner/wapiti/pull/325)).
+  Use a custom Python authentication plugin (you can get more information [here](https://github.com/wapiti-scanner/wapiti/blob/master/doc/cookies_and_scripts_auth.md#python-plugin-script)).
 
 - **`--side-file` <FILENAME>**  
   Use a `.side` file generated using Selenium IDE to perform an authenticated scan.
