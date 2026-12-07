@@ -1,43 +1,64 @@
-Wapiti provides command-line options to fine-tune the scan and attacks. This section covers the `-s` (start URL) and `-x` (exclude URL) options.
+## Adding and Excluding URLs
+
+These options add URLs to the crawl, or keep URLs and parameters out of the scan.
 
 ---
 
-#### `-s` / `--start`: Add Starting URLs for the Scan
+#### `-s` / `--start`: Add Starting URLs
 
-If Wapiti doesn't find enough URLs from the base URL, you can use the `-s` option to add additional URLs to start the scan. These URLs are treated with a depth of 0, just like the base URL. This option can be used multiple times.
+If Wapiti does not find enough URLs from the base URL, use `-s` to give it more starting points. These URLs are treated like the base URL (depth 0). The option can be used several times.
 
-Additionally, you can provide a filename containing URLs, with each URL on a new line. The file must be UTF-8 encoded.
+The value is either a URL (starting with `http://` or `https://`) or the path of a text file with one URL per line. The file must be UTF-8 encoded; lines that do not start with `http://` or `https://` are ignored.
 
-**Usage**:
 ```
-wapiti -u http://example.com -s http://example.com/login -s urls.txt
+wapiti -u http://example.com/ -s http://example.com/login -s urls.txt
 ```
 
-In this example:
-- The scan starts from `http://example.com/login` in addition to the base URL.
-- The URLs from `urls.txt` will also be added to the initial scan.
+- The crawl also starts from `http://example.com/login`.
+- The URLs listed in `urls.txt` are added as well.
 
-It is worth to note also that those URLs will be considered even if out of the specified scope.
+Starting URLs are crawled even if they are outside the scope set with `--scope`.
 
 ---
 
-#### `-x` / `--exclude`: Exclude Specific URLs
+#### `-x` / `--exclude`: Exclude URLs
 
-The `-x` option is used to exclude certain URLs from the scan. A common use case is excluding the logout URL to avoid destroying session cookies when using the `--cookie` option. 
+`-x` keeps a URL out of the crawl and the attacks. A common use is excluding the logout URL, so that the scan does not destroy the session given with `--cookie` or obtained with a login form.
 
-This option can also be called multiple times and supports wildcards for basic pattern matching.
+The option can be used several times. The value must start with `http://` or `https://`, and `*` matches any sequence of characters.
 
-**Usage**:
 ```
-wapiti -u http://example.com -x http://example.com/logout
+wapiti -u http://example.com/ -x http://example.com/logout
 ```
 
-This excludes the logout URL from the scan.
+To exclude several URLs:
 
-**Example**:
-- To exclude multiple URLs:
-  ```
-  wapiti -u http://example.com -x http://example.com/logout -x http://example.com/logout?* -x "*/admin/*"
-  ```
+```
+wapiti -u http://example.com/ -x http://example.com/logout -x "http://example.com/logout?*" -x "http://example.com/*/admin/*"
+```
 
-  In this case, the scan will avoid the logout URL, any variations of logout with query strings, and any URLs that match `/admin/`.
+This excludes the logout URL, the logout URL with any query string, and any URL with an `/admin/` directory below the root.
+
+> **Note**: a pattern such as `*/admin/*`, without the protocol scheme, is rejected. Write `http://example.com/*/admin/*` (or `https://...`) instead. Quote patterns that contain `*` or `?` so that your shell does not expand them.
+
+When Wapiti logs in through a login form, it automatically excludes the logout links it finds on the page it lands on.
+
+---
+
+#### `-r` / `--remove`: Remove a Parameter from URLs
+
+`-r` removes the given parameter from the URLs that Wapiti finds, before they are stored. Use it for parameters that only make URLs different without changing the page, such as session IDs or tracking parameters. The option can be used several times.
+
+```
+wapiti -u http://example.com/ -r sessionid -r utm_source
+```
+
+---
+
+#### `--skip`: Do Not Attack a Parameter
+
+`--skip` keeps the URLs and forms, but the attack modules do not inject payloads into the given parameter. Use it for parameters that must keep their value, such as an anti-CSRF token. The option can be used several times.
+
+```
+wapiti -u http://example.com/ --skip csrf_token
+```

@@ -1,46 +1,49 @@
 ### Welcome to the Wapiti Wiki
 
-**Wapiti** is an open-source web vulnerability scanner written in Python. It allows you to audit the security of your websites or web applications by performing "black-box" testing, meaning it doesn't need access to the application's source code. Instead, Wapiti crawls the website to find all accessible URLs and injects payloads to detect vulnerabilities.
+**Wapiti** is an open-source web vulnerability scanner written in Python. It audits the security of websites and web applications through "black-box" testing: it does not need the source code of the application. Wapiti crawls the website to find URLs and forms, then injects payloads to detect vulnerabilities.
+
+Wapiti only detects vulnerabilities. It is not an exploitation framework.
 
 ---
 
 ### What Can Wapiti Be Used For?
 
-Wapiti is designed to help web developers, security professionals, and system administrators identify vulnerabilities in their web applications. Some common uses of Wapiti include:
+- **Crawling websites**: Wapiti follows links and submits forms to find the attack surface. It can also crawl JavaScript-heavy websites with a headless Firefox, or record the traffic of your own browser through its intercepting proxy (see [Advanced crawling](Advanced-Crawling)).
 
-- **Crawling Websites**: Wapiti scans web pages by following links, forms, and inputs to identify potential attack vectors.
-  
-- **Detecting Vulnerabilities**: Wapiti tests your web application for various security issues by using different attack modules. To see an exhaustive list of supported attacks, run the command:
+- **Detecting vulnerabilities**: active attack modules send payloads (SQL injection, XSS, command execution, file disclosure, SSRF, XXE, etc.) and passive modules analyse the responses (security headers, cookie flags, information disclosure, etc.). To see every module, run:
   ```
   wapiti --list-modules
   ```
 
-- **Performing Black-Box Testing**: Unlike "white-box" testing tools that require access to the application's source code, Wapiti performs its scans externally, simulating an attacker's perspective.
+- **Testing authenticated areas**: HTTP authentication (basic, digest, NTLM), login forms, cookies, JWT tokens, Selenium IDE scenarios or custom Python scripts (see [HTTP and web form authentication](HTTP-and-Web-Form-authentication)).
 
-- **Customizable Attacks**: Wapiti allows users to choose which attack modules to run, or even create custom modules to suit specific use cases.
+- **Testing APIs**: Wapiti can read a Swagger/OpenAPI file to attack the endpoints it declares (see [Attacking APIs](Attacking-APIs)).
 
-- **Reporting**: After scanning, Wapiti generates detailed reports in various formats (HTML, JSON, XML) so you can review the vulnerabilities and take action.
-
----
-
-### Features
-
-For a full list of Wapiti’s features, visit the [Wapiti official website](https://wapiti-scanner.github.io/).
+- **Reporting**: after the scan, Wapiti writes a report in HTML, JSON, XML, TXT, CSV or Markdown (see [Configuring reports](Configuring-reports)).
 
 ---
 
 ### Getting Started
 
-To start using Wapiti, install it via pip:
+Wapiti requires Python 3.12, 3.13 or 3.14. Install it with pip, preferably in a virtual environment (see [Installation](Installation)):
 
 ```
 pip install wapiti3
 ```
 
-You can then begin scanning your site with a simple command:
+Then start a scan:
 
 ```
-wapiti -u http://example.com
+wapiti -u http://example.com/
 ```
 
-For more detailed documentation on how to configure and optimize your scans, explore the other wiki pages!
+The [Basic usage](Basic-usage) page explains the scan scope and the output. The other pages, listed in the sidebar, cover every option.
+
+---
+
+### More Information
+
+- [Wapiti website](https://wapiti-scanner.github.io/)
+- [Changelog](https://github.com/wapiti-scanner/wapiti/blob/master/doc/ChangeLog_Wapiti)
+- [FAQ](https://github.com/wapiti-scanner/wapiti/blob/master/doc/FAQ.md)
+- [Bug reports and feature requests](https://github.com/wapiti-scanner/wapiti/issues)

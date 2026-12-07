@@ -1,37 +1,36 @@
-This section includes options to limit the depth of exploration, throttle the number of requests, and control the overall scan time.
+## Crawler Limits and Request Throttling
 
-- **`-r PARAMETER, --remove PARAMETER`**  
-  Remove the specified parameter from URLs before scanning.
+These options limit how much of the website Wapiti explores and attacks, and how long the scan lasts. Use them on large websites, or when the scan must stay discreet.
 
-- **`--skip PARAMETER`**  
-  Skip attacking the given parameter(s) in URLs or forms.
+To keep URLs or parameters out of the scan, see [Adding and excluding URLs](Adding-and-excluding-URLs) (`-x`, `-r`, `--skip`).
 
-- **`-d DEPTH, --depth DEPTH`**  
-  Set how deep the scanner should explore the website. A higher depth means the scanner will follow more links.
+| Option | Default | Description |
+|---|---|---|
+| `-d DEPTH`, `--depth DEPTH` | `40` | Maximum number of links followed from a starting URL. The base URL and the URLs given with `-s` have depth 0. |
+| `--max-links-per-page MAX` | `100` | Maximum number of in-scope links extracted from each page. |
+| `--max-files-per-dir MAX` | `0` (no limit) | Maximum number of pages explored in each directory. |
+| `--max-scan-time SECONDS` | no limit | Maximum duration of the crawl, in seconds (decimals accepted). Once reached, Wapiti stops crawling and starts the attacks. |
+| `--max-attack-time SECONDS` | no limit | Maximum duration of **each** attack module, in seconds (decimals accepted). Once reached, Wapiti moves to the next module. |
+| `--max-parameters MAX` | `0` (no limit) | URLs and forms with more than `MAX` parameters are removed before the attacks. |
+| `-S FORCE`, `--scan-force FORCE` | `normal` | Limits how many URLs sharing the same pattern are kept (see below). |
+| `--tasks TASKS` | `32` | Number of concurrent tasks used to crawl the target. Attack modules that run in parallel also use this number. Must be 1 or more. |
 
-- **`--max-links-per-page MAX`**  
-  Limit the number of (in-scope) links the scanner will extract for each page.
+### `--scan-force`
 
-- **`--max-files-per-dir MAX`**  
-  Set how many files or pages the scanner should explore within each directory.
+Many websites expose the same script with many different parameter values (`article.php?id=1`, `article.php?id=2`, ...). Attacking all of them takes time and seldom finds anything new. `--scan-force` limits how many URLs with the same path and parameter names Wapiti keeps during the crawl.
 
-- **`--max-scan-time SECONDS`**  
-  Set the maximum time (in seconds) the scan should take. You can provide fractional values.
+From the most restrictive to the least restrictive: `paranoid`, `sneaky`, `polite`, `normal`, `aggressive`, `insane`. With `insane`, every URL is kept.
 
-- **`--max-attack-time SECONDS`**  
-  Limit the time each attack module should run (in seconds). You can use fractional values for more precision.
+```bash
+wapiti -u http://example.com/ -S polite --max-scan-time 600 --max-attack-time 300
+```
 
-- **`--max-parameters MAX`**  
-  If a URL or form has more than `MAX` input parameters, Wapiti will not attack it.
+This example keeps few variants of each URL pattern, crawls for 10 minutes at most, and gives each attack module 5 minutes at most.
 
-- **`-S FORCE, --scan-force FORCE`**  
-  This is an easy way to adjust the scanning and attack intensity. Valid choices are:
-  - `paranoid`
-  - `sneaky`
-  - `polite`
-  - `normal`
-  - `aggressive`
-  - `insane`
+### Slowing Down
 
-- **`--tasks tasks`**  
-  Specify the number of concurrent tasks to use for crawling the target, which affects how fast the scan proceeds.
+Wapiti has no option to wait between requests. To reduce the load on the target, lower `--tasks`:
+
+```bash
+wapiti -u http://example.com/ --tasks 2
+```

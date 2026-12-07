@@ -1,48 +1,76 @@
-Wapiti’s attack modules, such as Server-Side Request Forgery (SSRF) and Log4Shell, often test for vulnerabilities by attempting to make a server fetch a URL or resolve a DNS query under your control. These URLs or domains are referred to as *endpoints*. By default, Wapiti uses public endpoints, but it is highly recommended that you set up your own for privacy, improved detection, and flexibility, especially in local network environments.
+## Custom HTTP and DNS Endpoints
 
-### What are endpoints used by Wapiti?
+Some attack modules detect a vulnerability by making the target contact a server under your control: the target fetches a URL or resolves a domain name, and Wapiti checks afterwards that this happened. These servers are called *endpoints*.
 
-Some attack modules, like SSRF, inject the URL of an external endpoint into parameters of URLs and forms. If the target is vulnerable, the server will fetch the endpoint URL. The endpoint script will log this request. After the attack finishes, Wapiti queries the internal endpoint to see if the vulnerable script fetched the external URL.
+| Module | Endpoint used |
+|---|---|
+| `ssrf` | HTTP endpoints |
+| `xxe` | HTTP endpoints |
+| `log4shell` | DNS endpoint |
 
-### Differences between External and Internal Endpoints
+By default Wapiti uses the public endpoints run by the Wapiti project: `https://wapiti3.ovh/` and `dns.wapiti3.ovh`.
 
-If you don't define custom endpoint URLs with `--external-endpoint` and `--internal-endpoint`, the default endpoint used is `http://wapiti3.ovh/` for both.
+### How the HTTP Endpoints Work
 
-#### Why should you set up your own endpoints?
-- **Privacy**: While Wapiti provides default endpoints, setting up your own endpoint gives you full control over the data. Even though the Wapiti administrator (for `wapiti3.ovh`) doesn’t monitor the data, it is better to manage this on your own infrastructure.
-- **Detection**: The default `wapiti3.ovh` domain is hardcoded in Wapiti’s source code, making it easier for intrusion detection systems to flag your scans. Custom endpoints reduce this risk.
-- **Network Limitations**: If the target is on a local network and cannot access external domains, you’ll need to set up your own endpoints on that network. For example:
-  - **External endpoint**: `http://192.168.1.85/` (requested by the target)
-  - **Internal endpoint**: `http://127.0.0.1/` (queried by Wapiti after the attack)
+The SSRF module injects the URL of the **external endpoint** into the parameters of every URL and form. A vulnerable script fetches that URL, and the endpoint records the request. Once the module has finished, Wapiti asks the **internal endpoint** which requests were recorded, and reports the vulnerable parameters.
 
-### Endpoint Configuration Options
+The XXE module works the same way with XML external entities. Its process is described in [doc/xxe_module.md](https://github.com/wapiti-scanner/wapiti/blob/master/doc/xxe_module.md).
 
-- **`--external-endpoint EXTERNAL_ENDPOINT_URL`**  
-  This option defines the URL that serves as the *external* endpoint for the **target** during attacks. For instance, in SSRF or XXE attacks, this URL is injected into target parameters, and the server will fetch resources from it if vulnerable. Example:  
+### Why Set Up Your Own Endpoints?
+
+- **Privacy**: the administrator of `wapiti3.ovh` does not look at the collected data, but it is better to keep it on your own infrastructure.
+- **Detection**: the `wapiti3.ovh` domain is written in the source code of Wapiti, so intrusion detection systems can easily flag your scans.
+- **Local networks**: a target on a local network may not reach the Internet. Your endpoint must then listen on an address of that network. For example:
+  - **external endpoint**: `http://192.168.1.85/` (requested by the target)
+  - **internal endpoint**: `http://127.0.0.1/` (requested by Wapiti, running on the same machine as the endpoint)
+
+### Options
+
+- **`--endpoint ENDPOINT_URL`**
+  One URL used as both the external and the internal endpoint. The default is `https://wapiti3.ovh/`.
   ```bash
-  wapiti -u "http://target.com" --external-endpoint "http://192.168.1.85/"
+  wapiti -u "http://target.com/" --endpoint "http://192.168.1.85/"
   ```
 
-- **`--internal-endpoint INTERNAL_ENDPOINT_URL`**  
-  This option sets the URL that Wapiti (the **attacker**) will query to check if the target fetched the resource after an attack. It’s usually queried after the attack concludes to verify if the target reached out to the external endpoint. Example:  
+- **`--external-endpoint EXTERNAL_ENDPOINT_URL`**
+  The URL injected into the requests, that the **target** fetches if it is vulnerable.
   ```bash
-  wapiti -u "http://target.com" --internal-endpoint "http://127.0.0.1/"
+  wapiti -u "http://target.com/" --external-endpoint "http://192.168.1.85/"
   ```
 
-- **`--endpoint ENDPOINT_URL`**  
-  This option sets a single URL that will serve as both the **external** and **internal** endpoint, simplifying the setup when both parties use the same URL. Example:  
+- **`--internal-endpoint INTERNAL_ENDPOINT_URL`**
+  The URL that **Wapiti** queries to get the results. Wapiti checks that it can reach it before the scan, and stops if it cannot.
   ```bash
-  wapiti -u "http://target.com" --endpoint "http://192.168.1.85/"
+  wapiti -u "http://target.com/" --external-endpoint "http://192.168.1.85/" --internal-endpoint "http://127.0.0.1/"
   ```
 
-### DNS Endpoint for Log4Shell Attacks
+Endpoint URLs must use `http` or `https`, include a host, and have no query string or fragment.
 
-- **`--dns-endpoint DNS_ENDPOINT_DOMAIN`**  
-  The Log4Shell attack module uses this option to define a DNS domain that serves as the endpoint for detecting vulnerabilities related to the Log4j vulnerability. The domain will be queried by the target, and Wapiti will check if the DNS request was made to confirm the attack's success. Example:  
-  ```bash
-  wapiti -u "http://target.com" --dns-endpoint "log4shell.mydomain.com"
-  ```
+### Hosting Your Own HTTP Endpoint
 
-### Modules Using Endpoints
+The endpoint is a set of PHP scripts, in the [`endpoint/`](https://github.com/wapiti-scanner/wapiti/tree/master/endpoint) folder of the repository. To host it:
 
-The **XXE module** also uses these endpoint options similarly to SSRF, where an external entity is injected into XML files. The attack flow and endpoint usage are detailed in the `doc/xxe_module.md` file.
+- copy the folder, including its `.htaccess` file, to the root of a web server running PHP;
+- enable URL rewriting (`mod_rewrite` with `AllowOverride All` on Apache);
+- make the `ssrf_data` and `xxe_data` folders writable by the web server.
+
+The repository also provides `Dockerfile.endpoint`, which builds a ready-to-use Apache and PHP image:
+
+```bash
+docker build -t wapiti-endpoint -f Dockerfile.endpoint .
+docker run -d -p 80:80 wapiti-endpoint
+wapiti -u "http://target.com/" --endpoint "http://192.168.1.85/"
+```
+
+### DNS Endpoint (Log4Shell)
+
+- **`--dns-endpoint DNS_ENDPOINT_DOMAIN`**
+  The domain used by the `log4shell` module. The default is `dns.wapiti3.ovh`.
+
+The module injects payloads such as `${jndi:dns://DNS_ENDPOINT_DOMAIN/<id>.l}`. A vulnerable Log4j makes the target send a DNS query for `<id>.l` directly to the DNS server at that address. Wapiti then asks the same server for the `TXT` record of `<id>.c`: the answer `true` means the target sent the query.
+
+```bash
+wapiti -u "http://target.com/" -m log4shell --dns-endpoint "log4shell.mydomain.com"
+```
+
+To use your own DNS endpoint, the domain must resolve to the IP address of a DNS server that behaves as described above: it records the queries for `<id>.l` and answers `true` to the `TXT` query for `<id>.c`. That server is not part of the repository. If it does not answer, the module stops and Wapiti prints an error.

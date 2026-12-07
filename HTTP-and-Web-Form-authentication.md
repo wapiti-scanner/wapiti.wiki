@@ -1,61 +1,164 @@
-## HTTP Authentication
+## Authentication
 
-Wapiti provides several options to authenticate using HTTP or web forms, allowing you to test authenticated areas of a website. You can use either basic/digest/NTLM authentication or handle web forms for login.
+To test the areas of a website reserved to logged-in users, Wapiti must authenticate. It supports:
 
-### HTTP Authentication Options
+- [HTTP authentication](#http-authentication) (basic, digest, NTLM);
+- [a bearer token](#bearer-token-jwt) (`--jwt`);
+- [login forms](#login-forms), filled automatically or with the data you give;
+- [Selenium IDE scenarios](#selenium-ide-scenario) (`--side-file`);
+- [custom Python scripts](#custom-python-script) (`--form-script`);
+- session cookies, described on the [Cookie management](Cookie-management) page.
 
-- **`-a`, `--auth-cred` <CREDENTIALS>**  
-  *(Deprecated)*  
-  Set credentials to use for HTTP authentication on the target. The value should be in the form of `login%password` (where `%` is used as a separator).
+> **Exclude the logout URL** with `-x` (see [Adding and excluding URLs](Adding-and-excluding-URLs)), otherwise the crawler may log out in the middle of the scan. With a login form, Wapiti excludes the logout links it finds after logging in, but it cannot guess every one of them.
 
-  Example:
-  ```
-  wapiti --auth-cred user%password
-  ```
+---
 
-- **`--auth-user` <USERNAME>**  
-  Set the username for HTTP authentication.
+### HTTP Authentication
 
-- **`--auth-password` <PASSWORD>**  
-  Set the password for HTTP authentication.
+- **`--auth-user` <USERNAME>** and **`--auth-password` <PASSWORD>**
+  Credentials for HTTP authentication. Both options must be given together.
 
-- **`--auth-method` <TYPE>**  
-  Set the authentication mechanism to use. Valid choices are:
-  - `basic`
-  - `digest`
-  - `ntlm` (may require installing an additional Python module)
+- **`--auth-method` <TYPE>**
+  The authentication method: `basic` (default), `digest` or `ntlm`. NTLM support is installed with Wapiti.
 
-  Example:
-  ```
-  wapiti --auth-user admin --auth-password pass123 --auth-method basic
-  ```
+- **`-a`, `--auth-cred` <LOGIN%PASSWORD>** *(deprecated)*
+  Old way to give both credentials, separated by `%`. Use `--auth-user` and `--auth-password` instead.
 
-### Web Form Authentication Options
+```
+wapiti -u https://example.com/ --auth-user admin --auth-password pass123 --auth-method digest
+```
 
-- **`--form-cred` <CREDENTIALS>**  
-  *(Deprecated)*  
-  Set credentials for web form authentication. The value should be in the form of `login%password` (where `%` is used as a separator).
+Before the scan, Wapiti checks the credentials. If the website answers with a 4xx status code, Wapiti prints *HTTP authentication failed* and stops.
 
-- **`--form-user` <USERNAME>**  
-  Set the username for web form authentication.
+---
 
-- **`--form-password` <PASSWORD>**  
-  Set the password for web form authentication.
+### Bearer Token (JWT)
 
-- **`--form-url` <URL>**  
-  If `--form-data` is not provided, Wapiti will automatically extract and fill the login form at the given URL using the provided credentials.
+- **`--jwt` <TOKEN>**
+  Sends the header `Authorization: Bearer <TOKEN>` with every request. Useful for APIs (see [Attacking APIs](Attacking-APIs)).
 
-  Example:
-  ```
-  wapiti --form-user admin --form-password pass123 --form-url https://example.com/login -u https://example.com/
-  wapiti --form-data "uid=john&kpw=letmein&token=45854547" --form-url https://example.com/auth -u https://example.com/
-  ```
+```
+wapiti -u https://api.example.com/ --jwt "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
 
-- **`--form-enctype` <ENCTYPE>**  
-  Send data specified with `--form-data` using the given content-type (default is `"application/x-www-form-urlencoded"`).
+For other header-based schemes, use `-H` (see [HTTP and network options](HTTP-and-Network-Options)).
 
-- **`--form-script` <FILENAME>**  
-  Use a custom Python authentication plugin (you can get more information [here](https://github.com/wapiti-scanner/wapiti/blob/master/doc/cookies_and_scripts_auth.md#python-plugin-script)).
+---
 
-- **`--side-file` <FILENAME>**  
-  Use a `.side` file generated using Selenium IDE to perform an authenticated scan.
+### Login Forms
+
+#### Automatic form filling
+
+- **`--form-user` <USERNAME>** and **`--form-password` <PASSWORD>**
+  Credentials to type in the login form. Both options must be given together.
+
+- **`--form-url` <URL>**
+  The page holding the login form. Required with `--form-user` and `--form-password`.
+
+- **`--form-cred` <LOGIN%PASSWORD>** *(deprecated)*
+  Old way to give both credentials, separated by `%`. Use `--form-user` and `--form-password` instead.
+
+Wapiti loads the page given with `--form-url`, finds the login form, fills the username and password fields, keeps the values of the other fields (hidden fields such as anti-CSRF tokens included) and submits it. The cookies received are used for the scan, and the report says whether the login succeeded.
+
+```
+wapiti -u https://example.com/ --form-user admin --form-password pass123 --form-url https://example.com/login
+```
+
+For security, the credentials are only submitted to the origin of the login page or to the scan scope.
+
+When `--headless` is set (see [Advanced crawling](Advanced-Crawling)), the login page is loaded in the headless browser. Use it when the login form is built by JavaScript.
+
+#### Raw login data
+
+- **`--form-data` <DATA>**
+  The exact body to send to `--form-url` (required with this option). The data is sent with the POST method, without loading the login page first.
+
+- **`--form-enctype` <ENCTYPE>**
+  The content type of `--form-data`. The default is `application/x-www-form-urlencoded`. Use `application/json` for a JSON login endpoint.
+
+```
+wapiti -u https://example.com/ --form-url https://example.com/auth --form-data "uid=john&kpw=letmein"
+wapiti -u https://example.com/ --form-url https://example.com/api/login --form-enctype application/json --form-data '{"user": "john", "password": "letmein"}'
+```
+
+Since the login page is not loaded first, this method cannot send a token generated by that page (anti-CSRF token). Use automatic form filling or a script in that case.
+
+---
+
+### Selenium IDE Scenario
+
+- **`-sf`, `--side-file` <FILENAME>**
+  Replays a `.side` file recorded with [Selenium IDE](https://www.selenium.dev/selenium-ide/), then uses the cookies of the browser for the scan.
+
+Record the login with Selenium IDE, save the project, then:
+
+```
+wapiti -u https://example.com/ --side-file login.side
+```
+
+Wapiti replays the first test of the file in Firefox (see [Installation](Installation) for the headless browser). It supports the `open`, `type` and `click` commands, with targets given as `id=...`, `css=...`, `xpath=...` or a plain selector. The browser window is shown when `--headless visible` is set, and hidden otherwise.
+
+---
+
+### Custom Python Script
+
+When none of the methods above works (token returned in a JSON response, captcha, multi-step login...), write your own login script.
+
+- **`--form-script` <FILENAME>**
+  Loads the Python file and runs its `run` function before the scan.
+
+The script must define this coroutine:
+
+```python
+from typing import Optional
+
+from wapitiCore.net.classes import CrawlerConfiguration, FormCredential
+
+
+async def run(crawler_configuration: CrawlerConfiguration, form_credential: Optional[FormCredential], headless: str = "no"):
+    ...
+```
+
+- `crawler_configuration` holds the settings of the scan. Set its `cookies` (a `http.cookiejar.CookieJar`) or its `headers` (a dict) so that Wapiti uses them for the scan.
+- `form_credential` holds the values of `--form-user`, `--form-password` and `--form-url` (attributes `username`, `password` and `url`), or `None` if these options were not given.
+- `headless` is the value of `--headless`.
+
+Example that logs in to a JSON API and reuses the token as a header:
+
+```python
+from typing import Optional
+
+from wapitiCore.net import Request
+from wapitiCore.net.classes import CrawlerConfiguration, FormCredential
+from wapitiCore.net.crawler import AsyncCrawler
+
+
+async def run(crawler_configuration: CrawlerConfiguration, form_credential: Optional[FormCredential], headless: str = "no"):
+    async with AsyncCrawler.with_configuration(crawler_configuration) as crawler:
+        request = Request(
+            "https://example.com/rest/user/login",
+            method="POST",
+            post_params='{"email": "john@example.com", "password": "letmein"}',
+            enctype="application/json",
+        )
+        response = await crawler.async_send(request)
+        token = response.json["authentication"]["token"]
+
+    headers = crawler_configuration.headers or {}
+    headers["Authorization"] = f"Bearer {token}"
+    crawler_configuration.headers = headers
+```
+
+```
+wapiti -u https://example.com/ --form-script login.py
+```
+
+The script uses the internal API of Wapiti, which may change between versions.
+
+---
+
+### Order of the Methods
+
+You can combine HTTP authentication, `--jwt`, headers and cookies with one login method. If several login methods are given, only one is used, in this order: `--form-script`, then `--form-data`, then `--form-user`/`--form-password`. A `--side-file` scenario runs before them.
+
+To log in once and reuse the session for several scans, save the cookies with [wapiti-getcookie](wapiti-getcookie) and give them to Wapiti with `-c`.

@@ -1,29 +1,31 @@
-### **Basic Usage of Wapiti**
+## Basic Usage of Wapiti
 
-Wapiti is a powerful web application vulnerability scanner, designed to identify security weaknesses in web applications by performing black-box testing.
+This page covers the options you need for a first scan: `-u`, `--scope` and `-v`.
 
-This guide will walk you through the basic usage of Wapiti, focusing on the core options: `-u`, `-v`, and `--scope`. 
+A scan runs in two phases:
 
-#### **1. Starting a Basic Scan**
+1. **Crawling**: Wapiti explores the target from the base URL and stores every URL and form it finds. Passive modules analyse the responses during this phase.
+2. **Attacking**: each active attack module sends its payloads to the URLs and forms that were found.
 
-The most fundamental command in Wapiti is to start a scan on a specific URL. The `-u` (or `--url`) option specifies the base URL that Wapiti will scan.
+A report is written at the end (see [Configuring reports](Configuring-reports)).
 
-```bash
-wapiti -u http://example.com
-```
+### 1. Starting a Scan
 
-**Explanation:**
-- `-u http://example.com`: This tells Wapiti to begin scanning the website at `http://example.com`. The scanner will look for potential vulnerabilities across the website, including within the same directory or subdirectories (depending on the scope, the default one is `folder`).
-
-#### **2. Understanding the Scope of the Scan**
-
-The `--scope` option allows you to define the boundaries of the scan. The scope determines how far Wapiti will explore the target website from the base URL.
+The `-u` (or `--url`) option sets the base URL. It is the starting point of the crawl and defines the scope of the scan.
 
 ```bash
-wapiti -u http://example.com --scope folder
+wapiti -u http://example.com/
 ```
 
-**Scope Options:**
+The URL must include the protocol scheme (`http://` or `https://`). When the URL has no path, Wapiti adds a trailing `/`.
+
+### 2. Defining the Scope
+
+The `--scope` option sets how far Wapiti explores from the base URL. The default scope is `folder`.
+
+```bash
+wapiti -u http://example.com/ --scope folder
+```
 
 Let's say a target has three websites on different subdomains linked together. Existing URLs are the following:
 
@@ -37,58 +39,60 @@ Let's say a target has three websites on different subdomains linked together. E
 - http://blog.example.com/search?term=infosec
 - http://dev.example.com/admin/
 
-Now let's see what Wapiti will scan based on the chosen scope.
+Here is what Wapiti scans with each scope:
 
-- **url**: Wapiti will only scan the exact URL you provide. For example, with `wapiti -u http://blog.example.com/?id=1 --scope url`, Wapiti will only scan `http://blog.example.com/?id=1` with the given query string. However if the webpage contains some forms which sends data to the same exact URL then the form will be included in the scope.
-  
-- **page**: Wapiti will scan the page you provide whatever the query string. For example, if you specify `-u http://blog.example.com/search` with `--scope page` then `http://blog.example.com/search?term=wapiti` will be scanned as well as `http://blog.example.com/search?term=infosec`.
-  
-- **folder**: Wapiti will scan all URLs within the same directory as the base URL. For instance, with `wapiti -u http://example.com/archive/ --scope folder`, Wapiti will scan all pages within `http://example.com/archive/` (files `search.php` and `index.html`).
+- **url**: only the exact URL you provide. With `wapiti -u "http://blog.example.com/?id=1" --scope url`, Wapiti only scans `http://blog.example.com/?id=1` with this query string. A form found on that page is also in scope if it sends its data to the same exact URL.
 
-- **subdomain**: Wapiti will scan all URLs under the same subdomain as the base URL. For example, if your base URL is `http://blog.example.com/?id=1`, Wapiti will scan all URLs under `blog.example.com`.
+- **page**: the page you provide, whatever the query string. With `-u http://blog.example.com/search --scope page`, both `http://blog.example.com/search?term=wapiti` and `http://blog.example.com/search?term=infosec` are scanned.
 
-- **domain**: Wapiti will scan all URLs under the entire root domain of the base URL. For instance, `wapiti -u http://blog.example.com --scope domain` will scan everything under `example.com`, including any subdomains (`dev.example.com` and `blog.example.com`).
+- **folder** (default): every URL in the directory of the base URL and its subdirectories. With `wapiti -u http://example.com/archive/ --scope folder`, Wapiti scans `index.html` and `search.php` in `http://example.com/archive/`.
 
-- **punk**: This scope is the most aggressive and tells Wapiti to also scan URLs outside of the provided domain, potentially leading to unintended areas. Use with caution.
+- **subdomain**: every URL on the host of the base URL. With `-u "http://blog.example.com/?id=1" --scope subdomain`, Wapiti scans every URL on `blog.example.com`.
 
-#### **3. Controlling Output Verbosity**
+- **domain**: every URL on the registered domain of the base URL and all its subdomains. `wapiti -u http://blog.example.com/ --scope domain` scans `example.com`, `blog.example.com` and `dev.example.com`.
 
-The `-v` option controls the verbosity of the output, allowing you to manage how much information Wapiti provides during the scan.
+- **punk**: no limit. Wapiti follows links to any website, including websites you are not allowed to test. Use with caution.
 
-```bash
-wapiti -u http://example.com -v 1
-```
+### 3. Controlling Verbosity
 
-**Verbosity Levels:**
-- **0 (quiet)**: Wapiti runs silently, only showing discovered vulnerabilities.
-- **1 (normal)**: This is the default setting, showing essential progress and findings.
-- **2 (verbose)**: Wapiti provides detailed information about each step it takes, including tested HTTP requests.
+The `-v` (or `--verbose`) option sets how much Wapiti prints during the scan.
 
-**Example:**
+- **0** (default): progress messages and findings.
+- **1**: also prints each URL or form when an attack module starts attacking it.
+- **2**: also prints every request sent by the attack modules. Useful to debug or to see exactly what Wapiti sends.
 
 ```bash
-wapiti -u http://example.com -v 2
+wapiti -u http://example.com/ -v 2
 ```
 
-In this example, Wapiti will provide detailed output, which is useful for debugging or for seeing exactly how Wapiti interacts with the target site.
+See [Controlling the output](Controlling-the-output) for colors and log files.
 
----
+### 4. Practical Example
 
-### **4. Practical Example: Running a Detailed Scan**
-
-Suppose you want to run a scan on the subdomain `http://shop.example.com`, and you want to include all pages under this subdomain with detailed output. The command would be:
+To scan the whole `shop.example.com` host, print each attacked URL and get a JSON report:
 
 ```bash
-wapiti -u http://shop.example.com --scope subdomain -v 2
+wapiti -u http://shop.example.com/ --scope subdomain -v 1 -f json -o shop.json
 ```
 
-**Explanation:**
-- `-u http://shop.example.com`: Sets the base URL to scan.
-- `--scope subdomain`: Expands the scan to all pages under the `shop.example.com` subdomain.
-- `-v 2`: Outputs detailed information about the scan process.
+- `-u http://shop.example.com/`: sets the base URL.
+- `--scope subdomain`: scans every page of the `shop.example.com` host.
+- `-v 1`: prints each attacked URL and form.
+- `-f json -o shop.json`: writes the report in JSON to `shop.json`.
 
-This command ensures that you cover the entire subdomain with maximum insight into the scanning process.
+### 5. Interrupting a Scan
 
----
+You can press **Ctrl+C** at any time:
 
-By understanding these basic options, you can start using Wapiti effectively for your web application security needs. For more advanced usage, including authentication, module selection, and customized reporting, refer to the full documentation and other sections of the Wapiti wiki.
+- **During the crawl**, Wapiti waits for the running requests, saves what it found and moves on to the attacks. The next scan of the same target resumes the crawl (see [Session management](Session-management)).
+- **During the attacks**, Wapiti asks what to do:
+  - `r`: stop here and generate the **report**;
+  - `n`: move to the **next** attack module;
+  - `q`: **quit** without generating the report;
+  - `c`: **continue** the current attack.
+
+The URLs already attacked are saved, so a later scan of the same target does not attack them again with the same module.
+
+### Going Further
+
+The other pages of this wiki (see the sidebar) cover authentication, module selection, crawler limits and reports.

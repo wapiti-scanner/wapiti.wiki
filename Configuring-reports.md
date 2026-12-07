@@ -1,27 +1,48 @@
-## Report Generation Options
+## Configuring Reports
 
-Wapiti generates a report at the end of the attack process, summarizing the findings. Multiple formats are supported, allowing you to tailor the report to your needs.
+At the end of the attacks, Wapiti writes a report listing the vulnerabilities, the anomalies (such as server errors caused by a payload) and additional information (technologies detected, etc.). For each finding, the report gives the request to reproduce it, including as a `curl` command.
 
-### Available Options
+### Options
 
 - **`-f`, `--format` <FORMAT>**
 
-  This option specifies the format of the report. You can choose between the following formats:
-  
-  - `json`
-  - `html`
-  - `txt`
-  - `xml`
-  
-  While the HTML reports have been improved to be more responsive, they can still become unwieldy when many vulnerabilities are found.
+  Format of the report. The default is `html`. Available formats:
+
+  | Format | Output |
+  |---|---|
+  | `html` | A folder with an HTML page and its CSS and JavaScript files. Open the page in a browser. |
+  | `json` | A JSON file, to process the results with other tools. |
+  | `xml` | An XML file. |
+  | `txt` | A plain text file. |
+  | `md` | A Markdown file. |
+  | `csv` | A CSV file, one finding per line. |
+
+  HTML reports can become heavy when many vulnerabilities are found.
 
 - **`-o`, `--output` <OUTPUT_PATH>**
 
-  Use this option to specify where the report will be saved. You can set the desired path for the report file.
+  Where to write the report. For the `html` format, it is a folder: Wapiti writes the page (named after the target and the date) and its assets into it, and keeps the previous reports already in that folder. For the other formats, it is the path of the file.
+
+  Without `-o`:
+  - HTML reports go to `~/.wapiti/generated_report/`;
+  - other reports are written in the current directory, as `<host>_<MMDDYYYY_HHMM>.<format>`.
+
+  At the end of the scan, Wapiti prints the path of the report.
+
+  ```
+  wapiti -u http://example.com/ -f json -o /tmp/example.json
+  wapiti -u http://example.com/ -o /tmp/reports/
+  ```
 
 - **`-dr`, `--detailed-report` <LEVEL>**
 
-  This option adjusts the level of detail included in the report. The available levels are:
-  
-  - **1**: Includes the HTTP requests sent during the attack in the report.
-  - **2**: Includes the HTTP requests as well as the HTTP responses (both headers and bodies).
+  Adds the list of crawled URLs and forms to the report:
+
+  - **1**: with the HTTP requests;
+  - **2**: with the HTTP requests and the responses (headers and bodies).
+
+  Level 2 can make the report very large.
+
+### Suppressed Passive Alerts
+
+Passive modules report the same kind of issue a limited number of times to keep reports readable. The reports give, for each category, how many similar alerts were left out (all formats except CSV).

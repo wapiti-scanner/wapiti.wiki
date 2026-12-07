@@ -1,42 +1,31 @@
-These additional options provide control over Wapiti’s behavior, updates, and external integrations.
+## Miscellaneous Options
 
-### General Options
+- **`--update`**
+  Updates the databases used by some modules, then exits without scanning:
+  - `wapp`: Wappalyzer database and CVE data;
+  - `nikto`: Nikto database;
+  - `htp`: HashThePlanet database (rebuilt from the latest release of the project).
 
-- **`--no-bugreport`**  
-  By default, when an attack module fails, Wapiti automatically sends a bug report to help improve the software. This option disables that feature if you prefer not to send reports.  
-  Example:  
-  ```bash
-  wapiti -u "http://target.com" --no-bugreport
-  ```
+  Without `-m`, every module that has a database is updated. Use `-m` to update only some of them. The databases are stored in `~/.wapiti/config/` (see `--store-config` in [Session management](Session-management)).
 
-- **`--update`**  
-  This option updates Wapiti’s attack modules to the latest available version, then exits. No scan will be performed.  
-  Example:  
   ```bash
   wapiti --update
+  wapiti --update -m wapp
   ```
 
-- **`--version`**  
-  Displays the current version of Wapiti and exits without performing a scan.  
-  Example:  
+  `--update` does not update Wapiti itself. To upgrade Wapiti, run `pip install --upgrade wapiti3`.
+
+- **`--no-bugreport`**
+  When an attack module crashes, Wapiti sends a bug report to the developers (to `https://wapiti3.ovh/`) to help fix it. The report holds the error, its traceback, the module name and the request being attacked, which includes the URL and parameters of the target. Use this option to disable these reports, for example on confidential targets.
+
   ```bash
-  wapiti --version
+  wapiti -u "http://target.com/" --no-bugreport
   ```
 
-### Wappalyzer Integration Options
+- **`--version`**
+  Prints the version of Wapiti and exits.
 
-Wapiti can use **Wappalyzer**, a tool that detects technologies used by the target website. The following options allow customization of Wappalyzer’s update behavior.
+- **`-h`, `--help`**
+  Prints every option with a short description and exits. The [manual page](https://github.com/wapiti-scanner/wapiti/blob/master/doc/wapiti.ronn) in the repository describes them as well.
 
-- **`--wapp-url WAPP_URL`**  
-  Use this option to provide a custom URL for updating the Wappalyzer database, rather than the default URL.  
-  Example:  
-  ```bash
-  wapiti -u "http://target.com" --wapp-url "http://custom-wapp-db.com"
-  ```
-
-- **`--wapp-dir WAPP_DIR`**  
-  This option specifies a custom directory where Wapiti should store or update the Wappalyzer database files.  
-  Example:  
-  ```bash
-  wapiti -u "http://target.com" --wapp-dir "/path/to/custom/wappalyzer_db"
-  ```
+For the options of the `wapp` module (`--wapp-url`, `--wapp-dir`) and the `cms` module (`--cms`), see [Choosing attack modules](Choosing-attack-modules).

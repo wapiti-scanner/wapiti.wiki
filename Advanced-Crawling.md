@@ -1,79 +1,86 @@
 # Advanced Crawling with Wapiti
 
-Here are a few tips and tricks to control Wapiti's crawler like a pro.
+Here are a few ways to control the crawler more precisely.
 
 ## Attack a Specific URL or Form
 
-As shown in the [Basic Usage](https://github.com/wapiti-scanner/wapiti/wiki/Basic-usage) section, you can leverage the `--scope` parameter to restrict the crawler to a specific section of a website.
+As shown in [Basic usage](Basic-usage), the `--scope` option restricts the crawler to a part of a website.
 
-If you just want to attack a single URL, the `url` scope is what you want:
+To attack a single URL, use the `url` scope:
 
 ```bash
 wapiti -u "http://target.tld/my/potential/vulnerable/script.php?id=3" --scope url
 ```
 
-Now let's say the resource you want to test is not a URL but a form receiving data through POST. There is a specific option for that: `--data`.
+If the resource is a form receiving data through POST, give the data with `--data`:
 
 ```bash
 wapiti -u "http://target.tld/my/potential/vulnerable/form.php" --scope page --data "user=1&password=1"
 ```
 
-> **Note**: The `--data` option only applies to POST requests and is used only for the reference URL (given with `-u` or `--url`). It can only accept URL-encoded data.
+> **Note**: `--data` only applies to the base URL (given with `-u`), which is then requested with the POST method. The data must be URL-encoded (`name=value&name2=value2`). To attack JSON or XML APIs, see [Attacking APIs](Attacking-APIs).
 
 ## Crawling JavaScript-based Websites
 
-Modern websites heavily relying on JavaScript frameworks (e.g., AngularJS, jQuery) can be challenging to crawl with traditional HTML parsing techniques.
+Websites built with JavaScript frameworks (Angular, React, Vue, jQuery...) create links and send requests from scripts. The standard crawler parses HTML and cannot see them.
 
-Fortunately, Wapiti offers both a semi-automated and fully automated way to crawl such websites.
+Wapiti offers a semi-automated and a fully automated way to crawl such websites. Both rely on an intercepting proxy built into Wapiti: every request that goes through it is recorded, including XHR/fetch requests, then attacked.
 
-### Semi-automated
+### Semi-automated: Browse Through the Intercepting Proxy
 
-In this mode, you can run Wapiti with the `--mitm-port` option. This option requires a port number on which Wapiti will launch an intercepting proxy using [mitmproxy](https://mitmproxy.org/).
+With `--mitm-port`, Wapiti does not crawl by itself. It starts the intercepting proxy on the given port and records what you browse:
 
 ```bash
-wapiti -u "http://target.tld" --mitm-port 8080
+wapiti -u "http://target.tld/" --mitm-port 8080
 ```
 
-Once Wapiti is launched, you need to manually configure your browser to use the HTTP proxy on the specified port.
+1. Configure your browser to use the HTTP proxy `127.0.0.1:8080`.
+2. Browse the target website. Only the requests to hosts in the scope are recorded.
+3. Press **Ctrl+C** in the terminal when you are done. Wapiti then attacks what was recorded.
 
-Everything you crawl with your browser (including classic HTTP requests or XHR requests) will be intercepted and attacked by Wapiti.
+To browse HTTPS websites, your browser must trust the certificate authority of the proxy. Wapiti creates it the first time and stores it in `~/.wapiti/config/ca/wapiti-ca.pem` (or in the `ca` folder of the directory given with `--store-config`). Its path is printed when the proxy starts, and you can also download it from `http://127.0.0.1:8080/` once your browser uses the proxy. Import it as a trusted authority, preferably in a dedicated browser profile.
 
-To use this mode with websites that have an SSL/TLS certificate, you first need to extract the local mitmproxy certificate authority. You can refer to [the mitmproxy documentation](https://docs.mitmproxy.org/stable/concepts-certificates/) for instructions on how to do this. After that, you'll need to load the certificate into your browser.
+> Wapiti versions before 3.3.4 used mitmproxy and its certificate authority. That certificate is no longer used: import `wapiti-ca.pem` instead.
 
+The intercepting proxy also handles multipart forms with files, raw bodies (XML, text...), WebSocket connections and server-sent events. It can forward its traffic through the proxy given with `-p` (HTTP, HTTPS or SOCKS, see [Proxy usage](Proxy-Usage)).
 
-### Fully Automated (Headless)
+### Fully Automated: Headless Crawler
 
-With the `--headless` option, you can activate a headless crawler that works automatically without manual interaction.
+With `--headless`, Wapiti drives a Firefox browser through the intercepting proxy. The browser loads each page, runs its scripts, clicks on JavaScript links and buttons, opens modals and fills forms.
 
-Supported values for this option are:
-- `no`: The default value, uses the traditional crawler.
-- `hidden`: The headless crawler is used, but you won’t see it working.
-- `visible`: The headless crawler is used, and you will see it browsing the webpages.
-
-This feature relies on Firefox. For it to work, you must have both Firefox and [geckodriver](https://github.com/mozilla/geckodriver) installed.
-
-Example:
+The headless crawler needs the Firefox build of Playwright. Install it once with:
 
 ```bash
-wapiti -u "http://target.tld" --headless visible
+wapiti-install-headless-browser
+```
+
+Values of `--headless`:
+
+- `no` (default): the standard crawler is used.
+- `hidden`: the headless crawler is used, without showing the browser window.
+- `visible`: the headless crawler is used, and you can watch the browser.
+- `both`: the standard crawler runs first, then the headless crawler (hidden) explores the same starting URLs. This combines the speed of the standard crawler with the coverage of the headless one.
+
+```bash
+wapiti -u "http://target.tld/" --headless hidden
 ```
 
 ### Tuning the Headless Crawler
 
-The headless mode also relies on the mitmproxy component. Wapiti sets up the intercepting proxy, then launches a headless Firefox configured to use it.
-
-While you don’t need to worry about the port used by Wapiti for the proxy, you can specify it using the `--mitm-port` option alongside `--headless`.
+The proxy used by the headless browser listens on port 8080 by default. If that port is already in use, pick another one with `--mitm-port`:
 
 ```bash
-wapiti -u "http://target.tld" --headless hidden --mitm-port 8080
+wapiti -u "http://target.tld/" --headless hidden --mitm-port 8888
 ```
 
-Using a headless browser can slow down crawling. To ensure every XHR request has time to execute properly, Wapiti waits a few seconds between crawling each webpage.
-
-You can adjust this delay with the `--wait` option:
+The headless crawler is slower than the standard one. After loading a page, Wapiti waits before analysing it so that scripts and XHR requests have time to run. The default wait is 2 seconds; change it with `--wait`:
 
 ```bash
-wapiti -u "http://target.tld" --headless hidden --wait 5
+wapiti -u "http://target.tld/" --headless hidden --wait 5
 ```
 
-> **Tip**: Increase the wait time if you're crawling complex web pages with many XHR requests, but note that this will slow down the overall scan.
+> **Tip**: increase the wait on complex pages sending many XHR requests. A longer wait slows down the whole crawl.
+
+The crawler limits (`--depth`, `--max-links-per-page`, `--max-files-per-dir`, `--max-scan-time`, see [Crawler limits](Crawler-Limitations-and-Request-Throttling)) also apply to the headless crawler.
+
+The headless browser is also used by some authentication methods (login forms, `--side-file`, `--form-script`) when `--headless` is set: see [HTTP and web form authentication](HTTP-and-Web-Form-authentication).
