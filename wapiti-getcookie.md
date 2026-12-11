@@ -25,35 +25,51 @@ wapiti -u https://example.com/ -c cookies.json -x https://example.com/logout
 
 ### Non-interactive Mode
 
-To log in without prompts, give the login data with `--form-data`. It is sent with the POST method to the URL given with `-u`:
+`wapiti-getcookie` accepts the login options of Wapiti (see [Authentication](HTTP-and-Web-Form-authentication)), which log in without prompts:
 
 ```
+wapiti-getcookie -u https://example.com/ -c cookies.json --form-user admin --form-password letmein --form-url https://example.com/login
 wapiti-getcookie -u https://example.com/login -c cookies.json --form-data "user=admin&password=letmein"
+wapiti-getcookie -u https://example.com/ -c cookies.json --form-script login.py
+wapiti-getcookie -u https://example.com/ -c cookies.json --side-file login.side
 ```
 
-Use `--form-enctype application/json` to send JSON data.
+- `--form-user` and `--form-password` fill the login form found on `--form-url` (by default the page given with `-u`).
+- `--form-data` is sent with the POST method to `--form-url`, or to `-u` when `--form-url` is not given. Use `--form-enctype application/json` to send JSON data.
+- `--form-script` runs a login script and `--side-file` replays a Selenium IDE scenario.
+
+The values of the cookies are not printed, only their names.
+
+### Browser Login
+
+For a login that can't be automated (SSO, captcha, two-factor authentication...), `--browser-login` opens a Firefox window on the given URL, or on `-u` when no URL is given. Log in by hand, then close the window or press Enter in the terminal: the cookies of the browser are saved to the file.
+
+```
+wapiti-getcookie -u https://example.com/ -c cookies.json --browser-login
+```
+
+The window needs a graphical display: to scan from a server, run this command on your workstation and copy `cookies.json` to the server.
 
 ### Options
 
 | Option | Description |
 |---|---|
-| `-u`, `--url` URL | Page to fetch first (required). It is also the login page. |
+| `-u`, `--url` URL | Page to fetch first (required). It is also the login page when `--form-url` is not given. |
 | `-c`, `--cookie` FILE | JSON file where the cookies are saved (required). |
+| `--form-user`, `--form-password` | Credentials to type in the login form. |
+| `--form-url` URL | Page holding the login form, or receiving `--form-data`. |
 | `--form-data` DATA | Login data to POST, instead of the interactive mode. |
 | `--form-enctype` ENCTYPE | Content type of `--form-data` (default `application/x-www-form-urlencoded`). |
+| `--form-script` FILE | Python login script (see [Authentication](HTTP-and-Web-Form-authentication#custom-python-script)). |
+| `-sf`, `--side-file` FILE | Selenium IDE scenario to replay. |
+| `--browser-login` [URL] | Open a browser window to log in by hand. |
 | `--auth-user`, `--auth-password`, `--auth-method` | HTTP authentication, as in Wapiti (see [HTTP and web form authentication](HTTP-and-Web-Form-authentication)). |
 | `-p`, `--proxy` PROXY_URL | Proxy to use (see [Proxy usage](Proxy-Usage)). |
 | `--tor` | Use the Tor network (`socks5://127.0.0.1:9050/`). |
 | `--headless` MODE | Load the login page in the headless browser: `no` (default), `hidden` or `visible`. Useful when the login form is built by JavaScript. |
+| `-t`, `--timeout` SECONDS | Timeout of the requests. |
+| `--verify-ssl` {0,1} | Check the SSL certificates (default: no check). |
 | `-A`, `--user-agent` AGENT | User-Agent to send. |
 | `-H`, `--header` HEADER | Header to send with every request. Can be used several times. |
 
-### In the Next Version
-
-The development version (on the `master` branch, not yet released after 3.3.5) gives `wapiti-getcookie` the same login options as Wapiti:
-
-- `--form-user`, `--form-password` and `--form-url` fill the login form without prompts;
-- `--form-script` and `--side-file` run a login script or a Selenium IDE scenario;
-- `--form-data` is sent to `--form-url` when it is given, and to `-u` otherwise;
-- `-t`/`--timeout` and `--verify-ssl` are available;
-- errors are reported instead of crashing, and the values of the cookies are no longer printed.
+When several login options are given, the side file runs first, then the browser login, then one of `--form-script`, `--form-data` or `--form-user`/`--form-password`, in that order.

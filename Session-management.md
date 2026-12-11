@@ -8,7 +8,7 @@ Wapiti stores the crawled URLs and forms, the findings and the progress of the a
 
 A session is identified by the base URL and the scope: `-u http://example.com/ --scope folder` and `-u http://example.com/ --scope domain` use different sessions.
 
-Session files are kept in `~/.wapiti/scans/`, named `<host>_<scope>_<hash>.db`, next to a `.json` file holding the state of the crawler. If Wapiti says that a session file was created by an older version and cannot be loaded, run the scan again with `--flush-session` (or delete the file). The next version of Wapiti migrates old sessions instead.
+Session files are kept in `~/.wapiti/scans/`, named `<host>_<scope>_<hash>.db`, next to a `.json` file holding the state of the crawler. If Wapiti says that a session file was created by an older version and cannot be loaded, run the scan again with `--flush-session` (or delete the file). Since Wapiti 3.3.6, sessions created by older versions are migrated instead.
 
 ### Available Options
 

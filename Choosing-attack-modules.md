@@ -81,7 +81,6 @@ wapiti -u http://example.com/ -l 2
 | `timesql` | | Blind SQL injection, time-based. Slow. |
 | `upload` | yes | Unrestricted file upload. |
 | `wapp` | | Identifies web technologies and their versions with a Wappalyzer database, and reports known CVEs for the versions of some common software (Apache, nginx, PHP, WordPress, jQuery...). Databases updated with `--update`. |
-| `wp_enum` | | *Deprecated*: WordPress plugins and themes. Use `cms` instead. |
 | `xss` | yes | Reflected cross-site scripting. |
 | `xxe` | | XML external entity injection. Uses the HTTP endpoints. |
 

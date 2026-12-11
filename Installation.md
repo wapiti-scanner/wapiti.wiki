@@ -1,6 +1,6 @@
 ## Installation
 
-Wapiti requires **Python 3.12, 3.13 or 3.14**. It is a command-line tool, tested on Linux and macOS.
+Wapiti requires **Python 3.12, 3.13, 3.14 or 3.15**. It is a command-line tool, tested on Linux and macOS.
 
 ### With pip (recommended)
 
@@ -30,7 +30,7 @@ pip install .
 
 ### Optional components
 
-- **Headless browser**: the `--headless` crawler, the `--side-file` authentication and the headless login modes use Firefox through [Playwright](https://playwright.dev/python/). Playwright is installed with Wapiti, but its Firefox is not. Download it once with:
+- **Headless browser**: the `--headless` crawler, the `--side-file` and `--browser-login` authentications and the headless login modes use Firefox through [Playwright](https://playwright.dev/python/). Playwright is installed with Wapiti, but its Firefox is not. Download it once with:
   ```bash
   wapiti-install-headless-browser
   ```

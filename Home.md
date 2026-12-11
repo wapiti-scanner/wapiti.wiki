@@ -25,7 +25,7 @@ Wapiti only detects vulnerabilities. It is not an exploitation framework.
 
 ### Getting Started
 
-Wapiti requires Python 3.12, 3.13 or 3.14. Install it with pip, preferably in a virtual environment (see [Installation](Installation)):
+Wapiti requires Python 3.12, 3.13, 3.14 or 3.15. Install it with pip, preferably in a virtual environment (see [Installation](Installation)):
 
 ```
 pip install wapiti3
