@@ -18,6 +18,10 @@ wapiti -u "http://target.tld/" --swagger "http://target.tld/api-docs/swagger.jso
 
 The requests built from the file are added to the starting URLs, so Wapiti also crawls from them.
 
+A file given by URL is downloaded up to 50 MiB. For a larger file, download it yourself and give its path. A URL without extension (`/openapi`) is accepted: Wapiti tells JSON from YAML by the content.
+
+If the file cannot be used (download error, invalid JSON or YAML, schemas nested too deeply), Wapiti prints the reason and stops with exit code 2. The examples built from the schemas are bounded, so a file whose schemas reference each other many times cannot make the requests grow without limit.
+
 Requests outside the scope are dropped, and Wapiti prints how many were left out. The scope is still set by `-u` and `--scope`: if the API is served from another path or host than the base URL, widen the scope, for example:
 
 ```bash

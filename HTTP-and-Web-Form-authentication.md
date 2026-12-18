@@ -59,7 +59,16 @@ Wapiti loads the page given with `--form-url`, finds the login form, fills the u
 wapiti -u https://example.com/ --form-user admin --form-password pass123 --form-url https://example.com/login
 ```
 
-For security, the credentials are only submitted to the origin of the login page or to the scan scope.
+The login page may redirect to another host, for example an identity provider (SSO): Wapiti follows the redirects and fills the form of the page it ends on. The form may then submit the credentials to the host serving that page, to another host of the same domain (`www.example.com` → `accounts.example.com`), or to a URL in the scan scope. Any other destination is refused and the login fails, since the page chooses where its form goes.
+
+So that you always know where the credentials went, Wapiti prints a warning:
+
+- when the login page redirected to another host, with the whole redirect chain;
+- when the form submits the credentials to another host than the one of `--form-url`;
+- when the form submits them over plain HTTP;
+- when the login request is redirected with a 307 or 308 status, which sends the credentials again to the next URL.
+
+The reports (TXT, Markdown, HTML, JSON, XML) also give the URL the credentials were submitted to, followed by the URLs of such redirects.
 
 When `--headless` is set (see [Advanced crawling](Advanced-Crawling)), the login page is loaded in the headless browser. Use it when the login form is built by JavaScript.
 
